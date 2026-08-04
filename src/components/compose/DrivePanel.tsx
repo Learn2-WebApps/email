@@ -12,7 +12,7 @@ export const DrivePanel: React.FC<DrivePanelProps> = ({ files, onAttach }) => {
     <div className="flex flex-col h-full border border-border rounded-lg bg-white overflow-hidden shadow-sm">
       <div className="bg-surface px-4 py-2 border-b border-border flex items-center gap-2">
         <span className="text-sm font-bold text-textPrimary">📂 공유 드라이브</span>
-        <span className="text-[10px] text-textSecondary">마케팅팀 공유 폴더</span>
+        <span className="text-[10px] text-textSecondary">전략본부 공유 폴더</span>
       </div>
       
       <div className="flex-1 overflow-y-auto">

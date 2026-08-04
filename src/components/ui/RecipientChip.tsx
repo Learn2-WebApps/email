@@ -10,7 +10,7 @@ export const RecipientChip: React.FC<RecipientChipProps> = ({
   person,
   onRemove,
 }) => {
-  const isExternal = person.isExternal || (person.company && person.company !== "한울푸드");
+  const isExternal = person.isExternal || (person.company && person.company !== "한화");
 
   const bgColor = isExternal ? "bg-gray-100" : "bg-blue-50";
   const borderColor = isExternal ? "border-gray-300" : "border-blue-200";

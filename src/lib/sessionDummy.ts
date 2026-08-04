@@ -22,7 +22,7 @@ export const validateCode = async (code: string): Promise<ValidationResult> => {
     return {
       valid: true,
       missionId: "mission_tasting",
-      sessionName: "한울든든죽 1차",
+      sessionName: "한화 신입교육 1차",
     };
   }
 

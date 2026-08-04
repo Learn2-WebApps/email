@@ -146,7 +146,7 @@ const AdminDashboardPage: React.FC = () => {
       <header className="bg-slate-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between sticky top-0 z-10 shadow-md">
         <div className="flex items-center gap-3">
           <span className="text-xl">🛡️</span>
-          <h1 className="text-xl font-bold text-slate-100">한울푸드 이메일 튜터 대시보드</h1>
+          <h1 className="text-xl font-bold text-slate-100">한화 이메일 튜터 대시보드</h1>
           <span className="bg-indigo-500/20 text-indigo-300 text-xs font-bold px-2.5 py-0.5 rounded-full border border-indigo-500/30">
             ADMIN MODE
           </span>

@@ -49,7 +49,7 @@ const AdminLoginPage: React.FC = () => {
             ADMIN MODE
           </div>
           <h1 className="text-2xl font-bold text-slate-100 mb-2">관리자 로그인</h1>
-          <p className="text-xs text-slate-400">한울푸드 이메일 튜터 시스템 관리자 페이지</p>
+          <p className="text-xs text-slate-400">한화 이메일 튜터 시스템 관리자 페이지</p>
         </div>
 
         <form onSubmit={handleLogin} className="flex flex-col gap-6">

@@ -64,7 +64,7 @@ const StartPage: React.FC = () => {
       await getOrCreateSession(trimmedCode, trimmedName);
 
       // 성공 시 AppContext 및 localStorage 업데이트
-      setSession(trimmedCode, "한울푸드 이메일 실습", "mission_tasting");
+      setSession(trimmedCode, "한화 이메일 실습", "mission_tasting");
       setParticipantName(trimmedName);
 
       // 미션 로비로 이동
@@ -83,7 +83,7 @@ const StartPage: React.FC = () => {
       <Card className="w-[90%] md:max-w-[480px]">
         <div className="text-center mb-8">
           <div className="text-4xl mb-4">📧</div>
-          <h1 className="text-2xl font-bold text-textPrimary mb-2">한울푸드 메일 실습</h1>
+          <h1 className="text-2xl font-bold text-textPrimary mb-2">한화 메일 실습</h1>
           <p className="text-textSecondary">신입사원 이메일 작성 트레이닝</p>
         </div>
 

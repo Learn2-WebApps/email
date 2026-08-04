@@ -73,7 +73,7 @@ const ComposePage: React.FC = () => {
 
     const getPerson = (id: string) => {
       if (id === "p00") {
-        return { id: "p00", name: participantName || "신입", team: "마케팅팀", position: "사원" };
+        return { id: "p00", name: participantName || "신입", team: "전략본부", position: "사원" };
       }
       return mission.addressBook.find(p => p.id === id) || { id, name: id, team: '', position: '' } as any;
     };

@@ -14,7 +14,7 @@ export const InboxPanel: React.FC<InboxPanelProps> = ({ emails, addressBook, use
 
   const getPersonName = (id: string) => {
     if (id === "p00") {
-      return userName ? `마케팅팀 ${userName} 사원` : "마케팅팀 신입 사원";
+      return userName ? `전략본부 ${userName} 사원` : "전략본부 신입 사원";
     }
     if (!addressBook) return id;
     const person = addressBook.find(p => p.id === id);

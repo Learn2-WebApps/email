@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 // 모델명 상수 분리 (환경 변수로 오버라이드 가능)
-const MODEL_NAME = import.meta.env.VITE_GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL_NAME = import.meta.env.VITE_GEMINI_MODEL || "gemini-3.5-flash-lite";
 const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
 if (!API_KEY) {
