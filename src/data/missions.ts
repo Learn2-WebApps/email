@@ -68,6 +68,7 @@ export const missions: Record<string, Mission> = {
 - 일시: 2025년 5월 28일 (수) 오후 3시 ~ 5시
 - 장소: 본사 5층 교육장
 - 교육 내용: 신입사원 공통 직무교육 (조직 이해, 사내 시스템 활용, 협업 실무)
+- 준비물: 개인 노트북 지참
 
 원활한 교육 준비를 위해 참석 가능 여부를 5월 26일(월) 오후 6시까지 회신 부탁드립니다.
 자세한 내용은 첨부된 안내문을 참고해 주시기 바랍니다.
@@ -113,10 +114,10 @@ export const missions: Record<string, Mission> = {
       }
     },
     subjectiveRules: {
-      requiredContentElements: ["일시", "장소", "교육 내용", "회신 기한", "회신처"],
+      requiredContentElements: ["일시", "장소", "교육 내용", "준비물", "회신 기한", "회신처"],
       items: [
         { id: "bodyStructure", label: "본문 구조", maxScore: 15, description: "인사-전달사항-요청사항-맺음말 구조를 갖췄는가. (인사말, 본문, 서명 중 최소 한 곳에 발신자의 이름, 직급, 소속이 포함되었는지 확인)" },
-        { id: "bodyContent", label: "본문 내용", maxScore: 35, description: "일시, 장소, 교육 내용 등 핵심 정보가 정확히 포함되었는지, 그리고 참석 회신 기한 및 회신 요청 문구가 명확히 작성되었는지 종합 평가." }
+        { id: "bodyContent", label: "본문 내용", maxScore: 35, description: "일시, 장소, 교육 내용, 준비물(개인 노트북 지참) 등 핵심 정보가 정확히 포함되었는지, 그리고 참석 회신 기한 및 회신 요청 문구가 명확히 작성되었는지 종합 평가." }
       ]
     },
   },
