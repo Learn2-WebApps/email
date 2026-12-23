@@ -155,7 +155,7 @@ const ComposePage: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const result = await gradeSubmission(formData, mission);
+      const result = await gradeSubmission(formData, mission, sessionCode!);
       sessionStorage.setItem(`result_${code}`, JSON.stringify(result));
       sessionStorage.setItem(`submission_${code}`, JSON.stringify(formData));
       navigate(`/play/${code}/result`);

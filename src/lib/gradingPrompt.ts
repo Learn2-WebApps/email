@@ -13,7 +13,7 @@ export const extractJsonFromText = (text: string): any => {
   }
 };
 
-export const buildGradingPrompt = (submission: ComposeFormData, mission: Mission): string => {
+export const buildGradingPrompt = (submission: Pick<ComposeFormData, "body">, mission: Mission): string => {
   const criteriaList = mission.subjectiveRules.items
     .map((item, index) => `${index + 1}. ${item.label} (최대 ${item.maxScore}점): ${item.description}`)
     .join('\n');
