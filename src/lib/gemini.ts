@@ -1,37 +1,25 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
-
-// 모델명 상수 분리 (환경 변수로 오버라이드 가능)
-const MODEL_NAME = import.meta.env.VITE_GEMINI_MODEL || "gemini-2.5-flash";
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-
-if (!API_KEY) {
-  console.warn("Gemini API Key가 설정되지 않았습니다. .env.local 파일을 확인해주세요.");
-}
-
-// API 키가 있을 때만 인스턴스 생성
-const genAI = API_KEY ? new GoogleGenerativeAI(API_KEY) : null;
-
 /**
- * Gemini 모델을 호출하여 응답을 반환합니다.
+ * 서버 함수(/api/grade)에 AI 채점을 요청하고 Gemini 응답 텍스트를 반환합니다.
+ * Gemini API 키는 서버에만 있으며 브라우저로 전달되지 않습니다.
  */
-export const callGemini = async (prompt: string): Promise<string> => {
-  if (!genAI) {
-    throw new Error("Gemini API Key가 설정되지 않아 AI 기능을 사용할 수 없습니다.");
+export const requestAiGrading = async (
+  sessionCode: string,
+  missionId: string,
+  body: string
+): Promise<string> => {
+  const res = await fetch("/api/grade", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sessionCode, missionId, body }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`AI 채점 요청 실패 (HTTP ${res.status})`);
   }
 
-  try {
-    const model = genAI.getGenerativeModel({ model: MODEL_NAME });
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = response.text();
-
-    if (!text) {
-      throw new Error("Gemini로부터 빈 응답을 받았습니다.");
-    }
-
-    return text;
-  } catch (error) {
-    console.error("Gemini API 호출 에러:", error);
-    throw new Error("AI 응답을 생성하는 중 문제가 발생했습니다. 다시 시도해주세요.");
+  const data = (await res.json()) as { text?: string };
+  if (!data.text) {
+    throw new Error("AI 채점 서버로부터 빈 응답을 받았습니다.");
   }
+  return data.text;
 };

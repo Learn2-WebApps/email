@@ -1,6 +1,6 @@
 import type { Mission, ScoreResult, ComposeFormData, RecipientRule, SubjectRule, AttachmentRule } from "../types";
-import { callGemini } from "./gemini";
-import { buildGradingPrompt, extractJsonFromText } from "./gradingPrompt";
+import { requestAiGrading } from "./gemini";
+import { extractJsonFromText } from "./gradingPrompt";
 
 // 1. 수신인 공통 평가 (To, CC, BCC)
 const gradeRecipients = (
@@ -185,7 +185,8 @@ const gradeAction = (
 // 5. 메인 평가 함수
 export const gradeSubmission = async (
   submission: ComposeFormData,
-  mission: Mission
+  mission: Mission,
+  sessionCode: string
 ): Promise<ScoreResult> => {
   let totalScore = 0;
   const breakdown: ScoreResult['breakdown'] = [];
@@ -230,18 +231,11 @@ export const gradeSubmission = async (
   }
 
   let geminiResult: any;
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-
-  if (apiKey) {
-    try {
-      const prompt = buildGradingPrompt(submission, mission);
-      const responseText = await callGemini(prompt);
-      geminiResult = extractJsonFromText(responseText);
-    } catch (error) {
-      console.warn("Gemini 채점 실패, 더미 결과 사용:", error);
-    }
-  } else {
-    console.warn("Gemini API Key가 없습니다. 더미 채점 결과를 반환합니다.");
+  try {
+    const responseText = await requestAiGrading(sessionCode, mission.id, submission.body);
+    geminiResult = extractJsonFromText(responseText);
+  } catch (error) {
+    console.warn("AI 채점 실패, 더미 결과 사용:", error);
   }
 
   if (!geminiResult) {
