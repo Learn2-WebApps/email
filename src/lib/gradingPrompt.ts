@@ -18,7 +18,7 @@ export const extractJsonFromText = (text: string): any => {
 const LEARNER_NAME_TOKEN = "{이름}";
 
 export const buildGradingPrompt = (submission: Pick<ComposeFormData, "body">, mission: Mission): string => {
-  const { items, requiredContentElements, excludedContentElements, graderNotes, requiresQuotedOriginal } = mission.subjectiveRules;
+  const { items, requiredContentElements, excludedContentElements, graderNotes } = mission.subjectiveRules;
 
   const bulletSection = (heading: string, lines?: string[]) =>
     lines?.length ? `\n[${heading}]\n- ${lines.join("\n- ")}\n` : "";
@@ -57,7 +57,7 @@ ${submission.body}
 "${ORIGINAL_MESSAGE_MARKER}" 아래는 답장·전달 때 자동으로 붙은 원문입니다. 학습자가 쓴 글이 아니므로 다음과 같이 다루세요.
 - 원문의 표현, 호칭, 내용은 평가하거나 지적하지 마세요. 원문에 다른 팀의 요청 사항이 있는 것도 감점 대상이 아닙니다.
 - [필수 포함 요소]가 원문에만 있고 학습자가 쓴 글에 없으면 누락입니다.
-${requiresQuotedOriginal ? "- 이 미션은 원문이 아래에 남아 있어야 합니다. 원문이 없으면 bodyContent에서 필수 요소 1건 누락으로 감점하세요." : "- 원문이 없는 것은 감점하지 마세요."}
+- 원문을 지웠는지는 따로 채점하므로 점수에 반영하지 마세요.
 
 [평가 기준]
 ${criteriaList}
