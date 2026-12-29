@@ -204,3 +204,111 @@ export const saveSubmission = async (
   // 미션 완료 상태 업데이트
   await markMissionCompleted(code, name, missionId);
 };
+
+const HISTORY_KEY = "submission_history_";
+
+/** 저장된 제출 내용 (사람은 이름, 첨부파일은 파일명) */
+export interface StoredForm {
+  to: string[];
+  cc: string[];
+  bcc: string[];
+  subject: string;
+  body: string;
+  attachments: string[];
+  actionType: string;
+}
+
+export interface StoredScore {
+  totalScore: number;
+  breakdown: { category: string; score: number; maxScore: number; comment: string }[];
+  penalties: { reason: string; points: number }[];
+  overallFeedback: string;
+  actionFeedback?: string;
+  actionStatus?: "allowed" | "forbidden";
+}
+
+export interface StoredSubmission {
+  formData: StoredForm;
+  scoreResult: StoredScore;
+}
+
+/** 미션별 마지막 제출 기록. 재작성했으면 바로 전 제출이 previous에 있습니다. */
+export interface MissionRecord extends StoredSubmission {
+  attempts: number;
+  previous?: StoredSubmission;
+}
+export type MissionHistory = Record<string, MissionRecord>;
+
+const historyKey = (sessionCode: string, learnerName: string) =>
+  `${HISTORY_KEY}${sessionCode.trim()}_${learnerName.trim()}`;
+
+/** 이 브라우저에 저장된 미션별 마지막 제출 기록을 반환합니다. */
+export const getLocalHistory = (sessionCode: string, learnerName: string): MissionHistory => {
+  try {
+    return JSON.parse(localStorage.getItem(historyKey(sessionCode, learnerName)) || "{}") as MissionHistory;
+  } catch (e) {
+    console.error("제출 기록 조회 실패:", e);
+    return {};
+  }
+};
+
+const setLocalHistory = (sessionCode: string, learnerName: string, history: MissionHistory) => {
+  try {
+    localStorage.setItem(historyKey(sessionCode, learnerName), JSON.stringify(history));
+  } catch (e) {
+    console.error("제출 기록 저장 실패:", e);
+  }
+};
+
+/** 새 제출을 이 브라우저의 기록에 추가합니다. */
+export const recordAttempt = (
+  sessionCode: string,
+  learnerName: string,
+  missionId: string,
+  formData: StoredForm,
+  scoreResult: StoredScore
+): void => {
+  const history = getLocalHistory(sessionCode, learnerName);
+  const last = history[missionId];
+  const record: MissionRecord = { attempts: (last?.attempts ?? 0) + 1, formData, scoreResult };
+  if (last) record.previous = { formData: last.formData, scoreResult: last.scoreResult };
+  setLocalHistory(sessionCode, learnerName, { ...history, [missionId]: record });
+};
+
+/**
+ * 미션별 마지막 제출 기록을 반환합니다.
+ * 다른 기기에서 제출한 기록이 더 많으면 Firestore의 기록을 씁니다.
+ */
+export const getMissionHistory = async (sessionCode: string, learnerName: string): Promise<MissionHistory> => {
+  const code = sessionCode.trim();
+  const name = learnerName.trim();
+  if (!db) return getLocalHistory(code, name);
+
+  const remote: MissionHistory = {};
+  try {
+    const snap = await getDocs(
+      query(collection(db, "submissions"), where("sessionCode", "==", code), where("learnerName", "==", name))
+    );
+    const byMission: Record<string, (StoredSubmission & { time: number })[]> = {};
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      const time = data.submittedAt?.toMillis?.() ?? Number.MAX_SAFE_INTEGER;
+      (byMission[data.missionId] ??= []).push({ time, formData: data.formData, scoreResult: data.scoreResult });
+    });
+    for (const [missionId, list] of Object.entries(byMission)) {
+      list.sort((a, b) => a.time - b.time);
+      const [last, before] = [list[list.length - 1], list[list.length - 2]];
+      remote[missionId] = { attempts: list.length, formData: last.formData, scoreResult: last.scoreResult };
+      if (before) remote[missionId].previous = { formData: before.formData, scoreResult: before.scoreResult };
+    }
+  } catch (e) {
+    console.error("Firestore 제출 기록 조회 실패:", e);
+  }
+
+  const merged = getLocalHistory(code, name);
+  for (const [missionId, record] of Object.entries(remote)) {
+    if (record.attempts > (merged[missionId]?.attempts ?? 0)) merged[missionId] = record;
+  }
+  setLocalHistory(code, name, merged);
+  return merged;
+};
