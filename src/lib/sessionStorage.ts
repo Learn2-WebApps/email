@@ -204,3 +204,96 @@ export const saveSubmission = async (
   // 미션 완료 상태 업데이트
   await markMissionCompleted(code, name, missionId);
 };
+
+const HISTORY_KEY = "submission_history_";
+
+/** 저장된 제출 내용 (사람은 이름, 첨부파일은 파일명) */
+export interface StoredForm {
+  to: string[];
+  cc: string[];
+  bcc: string[];
+  subject: string;
+  body: string;
+  attachments: string[];
+  actionType: string;
+}
+
+/** 미션별 마지막 제출 기록 */
+export interface MissionRecord {
+  attempts: number;
+  formData: StoredForm;
+  scoreResult: { totalScore: number };
+}
+export type MissionHistory = Record<string, MissionRecord>;
+
+const historyKey = (sessionCode: string, learnerName: string) =>
+  `${HISTORY_KEY}${sessionCode.trim()}_${learnerName.trim()}`;
+
+/** 이 브라우저에 저장된 미션별 마지막 제출 기록을 반환합니다. */
+export const getLocalHistory = (sessionCode: string, learnerName: string): MissionHistory => {
+  try {
+    return JSON.parse(localStorage.getItem(historyKey(sessionCode, learnerName)) || "{}") as MissionHistory;
+  } catch (e) {
+    console.error("제출 기록 조회 실패:", e);
+    return {};
+  }
+};
+
+const setLocalHistory = (sessionCode: string, learnerName: string, history: MissionHistory) => {
+  try {
+    localStorage.setItem(historyKey(sessionCode, learnerName), JSON.stringify(history));
+  } catch (e) {
+    console.error("제출 기록 저장 실패:", e);
+  }
+};
+
+/** 새 제출을 이 브라우저의 기록에 추가합니다. */
+export const recordAttempt = (
+  sessionCode: string,
+  learnerName: string,
+  missionId: string,
+  formData: StoredForm,
+  scoreResult: { totalScore: number }
+): void => {
+  const history = getLocalHistory(sessionCode, learnerName);
+  const attempts = (history[missionId]?.attempts ?? 0) + 1;
+  setLocalHistory(sessionCode, learnerName, { ...history, [missionId]: { attempts, formData, scoreResult } });
+};
+
+/**
+ * 미션별 마지막 제출 기록을 반환합니다.
+ * 다른 기기에서 제출한 기록이 더 많으면 Firestore의 기록을 씁니다.
+ */
+export const getMissionHistory = async (sessionCode: string, learnerName: string): Promise<MissionHistory> => {
+  const code = sessionCode.trim();
+  const name = learnerName.trim();
+  if (!db) return getLocalHistory(code, name);
+
+  const remote: MissionHistory = {};
+  try {
+    const snap = await getDocs(
+      query(collection(db, "submissions"), where("sessionCode", "==", code), where("learnerName", "==", name))
+    );
+    const latestTimes: Record<string, number> = {};
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      const time = data.submittedAt?.toMillis?.() ?? Number.MAX_SAFE_INTEGER;
+      const attempts = (remote[data.missionId]?.attempts ?? 0) + 1;
+      if (time >= (latestTimes[data.missionId] ?? 0)) {
+        latestTimes[data.missionId] = time;
+        remote[data.missionId] = { attempts, formData: data.formData, scoreResult: data.scoreResult };
+      } else {
+        remote[data.missionId].attempts = attempts;
+      }
+    });
+  } catch (e) {
+    console.error("Firestore 제출 기록 조회 실패:", e);
+  }
+
+  const merged = getLocalHistory(code, name);
+  for (const [missionId, record] of Object.entries(remote)) {
+    if (record.attempts > (merged[missionId]?.attempts ?? 0)) merged[missionId] = record;
+  }
+  setLocalHistory(code, name, merged);
+  return merged;
+};

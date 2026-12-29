@@ -162,6 +162,7 @@ const ComposePage: React.FC = () => {
       const result = await gradeSubmission(formData, mission, sessionCode!, participantName!);
       sessionStorage.setItem(`result_${code}`, JSON.stringify(result));
       sessionStorage.setItem(`submission_${code}`, JSON.stringify(formData));
+      sessionStorage.removeItem(`recorded_${code}`);
       navigate(`/play/${code}/result`);
     } catch (error) {
       console.error("채점 에러:", error);

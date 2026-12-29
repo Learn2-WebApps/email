@@ -63,12 +63,15 @@ const gradeSubject = (
 ): { score: number; comment: string } => {
   let score = 0;
   let missing = 0;
+  const missingLabels: string[] = [];
   
   for (const keyword of rule.requiredKeywords) {
-    if (submittedStr.includes(keyword.match)) {
+    const candidates = Array.isArray(keyword.match) ? keyword.match : [keyword.match];
+    if (candidates.some((word) => submittedStr.includes(word))) {
       score += keyword.score;
     } else {
       missing++;
+      if (keyword.label) missingLabels.push(keyword.label);
     }
   }
 
@@ -76,7 +79,7 @@ const gradeSubject = (
   if (missing === 0) {
     comment = "제목에 필수 키워드가 모두 포함되었습니다.\n💡 원칙: 비즈니스 메일 제목은 [소속] 목적어+목적(안내, 요청 등) 형태로 한눈에 파악할 수 있어야 합니다.\n🎯 팁: 훌륭합니다. 상대방이 메일함을 열었을 때 바로 의도를 파악할 수 있어요.";
   } else {
-    comment = `필수 키워드 ${rule.requiredKeywords.length}개 중 ${missing}개 누락.\n💡 원칙: 수많은 메일 중에서도 본문 내용이 예상되도록 핵심 대상, 목적을 제목에 명시해야 합니다.\n🎯 개선: 제목만 보고도 무슨 메일인지 직관적으로 알 수 있게 작성해보세요.`;
+    comment = `필수 키워드 ${rule.requiredKeywords.length}개 중 ${missing}개 누락.${missingLabels.length ? `\n🔍 빠진 내용: ${missingLabels.join(", ")}` : ""}\n💡 원칙: 수많은 메일 중에서도 본문 내용이 예상되도록 핵심 대상, 목적을 제목에 명시해야 합니다.\n🎯 개선: 제목만 보고도 무슨 메일인지 직관적으로 알 수 있게 작성해보세요.`;
   }
   
   score = Math.min(rule.maxScore, score);

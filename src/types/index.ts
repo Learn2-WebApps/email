@@ -92,7 +92,8 @@ export interface AttachmentRule {
  */
 export interface SubjectRule {
   maxScore: number;
-  requiredKeywords: { match: string; score: number }[];
+  // match가 배열이면 그중 하나만 있어도 인정합니다. label은 빠졌을 때 피드백에 보여 줄 이름입니다.
+  requiredKeywords: { match: string | string[]; score: number; label?: string }[];
   bonusKeywords?: { match: string; score: number }[];
 }
 

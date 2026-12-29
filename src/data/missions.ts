@@ -122,8 +122,14 @@ export const missions: Record<string, Mission> = {
       subject: {
         maxScore: 15,
         requiredKeywords: [
-          { match: "회식", score: 8 },
-          { match: "메뉴", score: 7 },
+          { match: "영업팀", score: 5, label: "팀 이름([영업팀])" },
+          { match: "회식", score: 3, label: "회식" },
+          { match: "메뉴", score: 2, label: "메뉴" },
+          {
+            match: ["요청", "안내", "조사", "문의", "확인", "공유", "취합", "회신", "투표", "설문", "의견", "선정", "선택", "수렴", "부탁"],
+            score: 5,
+            label: "메일의 목적(요청, 안내 등)",
+          },
         ],
       },
       attachments: {

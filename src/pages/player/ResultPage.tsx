@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useApp } from '../../contexts/AppContext';
 import { missions } from '../../data/missions';
-import { markMissionCompleted, saveSubmission } from '../../lib/sessionStorage';
+import { getLocalHistory, markMissionCompleted, recordAttempt, saveSubmission } from '../../lib/sessionStorage';
 import type { Mission } from '../../types';
 import { Header } from '../../components/ui/Header';
 import { Card } from '../../components/ui/Card';
@@ -26,6 +26,7 @@ const ResultPage: React.FC = () => {
   const [mission, setMission] = useState<Mission | null>(null);
   const [result, setResult] = useState<LocalScoreResult | null>(null);
   const [showModel, setShowModel] = useState(false);
+  const [canSeeModel, setCanSeeModel] = useState(false);
   const [showMyAnswer, setShowMyAnswer] = useState(false);
   const [mySubmission, setMySubmission] = useState<any>(null);
 
@@ -60,8 +61,10 @@ const ResultPage: React.FC = () => {
       }
 
       // 중복 저장 방지 체크 후 1회만 Firebase 저장을 수행합니다.
-      if (!hasSavedRef.current) {
+      // recorded 표시가 있으면 이미 저장한 결과(새로고침, 피드백 다시 보기)입니다.
+      if (!hasSavedRef.current && !sessionStorage.getItem(`recorded_${code}`)) {
         hasSavedRef.current = true;
+        sessionStorage.setItem(`recorded_${code}`, '1');
 
         if (parsedSubmissionData) {
           const cleanFormData = {
@@ -74,6 +77,8 @@ const ResultPage: React.FC = () => {
             actionType: parsedSubmissionData.actionType || 'compose',
           };
 
+          recordAttempt(code, participantName, missionId, cleanFormData, parsedResult);
+
           // Firebase submissions 컬렉션 저장 및 미션 완료 상태 업데이트
           saveSubmission(code, participantName, missionId, cleanFormData, parsedResult).catch((err) => {
             console.error("Firebase 제출 기록 저장 실패:", err);
@@ -85,6 +90,9 @@ const ResultPage: React.FC = () => {
           });
         }
       }
+
+      // 모범 답안은 다시 작성해 제출한 뒤부터 보여 줍니다.
+      setCanSeeModel((getLocalHistory(code, participantName)[missionId]?.attempts ?? 0) >= 2);
     } else {
       navigate(`/play/${code}/lobby`, { replace: true });
     }
@@ -95,6 +103,7 @@ const ResultPage: React.FC = () => {
   const handleFinish = () => {
     sessionStorage.removeItem(`result_${code}`);
     sessionStorage.removeItem(`submission_${code}`);
+    sessionStorage.removeItem(`recorded_${code}`);
     navigate(`/play/${code}/lobby`);
   };
 
@@ -212,6 +221,7 @@ const ResultPage: React.FC = () => {
         )}
 
         {/* 모범 답안 보기 */}
+        {canSeeModel ? (
         <Card>
           <button
             className="w-full flex justify-between items-center font-bold text-textPrimary"
@@ -232,6 +242,11 @@ const ResultPage: React.FC = () => {
             </div>
           )}
         </Card>
+        ) : (
+          <Card className="text-sm text-textSecondary">
+            🔒 모범 답안은 메일을 다시 작성해 제출하면 볼 수 있습니다.
+          </Card>
+        )}
 
         {/* 하단 액션 */}
         <div className="flex justify-center mt-4">
