@@ -84,7 +84,7 @@ const StartPage: React.FC = () => {
         <div className="text-center mb-8">
           <div className="text-4xl mb-4">📧</div>
           <h1 className="text-2xl font-bold text-textPrimary mb-2">뷰웍스 메일 실습</h1>
-          <p className="text-textSecondary">2027 신입사원 과정 · 좋은 동료되는 말센스</p>
+          <p className="text-textSecondary">2027 신입사원 과정</p>
         </div>
 
         <form onSubmit={handleStart} className="flex flex-col gap-6">
