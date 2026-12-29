@@ -218,11 +218,24 @@ export interface StoredForm {
   actionType: string;
 }
 
-/** 미션별 마지막 제출 기록 */
-export interface MissionRecord {
-  attempts: number;
+export interface StoredScore {
+  totalScore: number;
+  breakdown: { category: string; score: number; maxScore: number; comment: string }[];
+  penalties: { reason: string; points: number }[];
+  overallFeedback: string;
+  actionFeedback?: string;
+  actionStatus?: "allowed" | "forbidden";
+}
+
+export interface StoredSubmission {
   formData: StoredForm;
-  scoreResult: { totalScore: number };
+  scoreResult: StoredScore;
+}
+
+/** 미션별 마지막 제출 기록. 재작성했으면 바로 전 제출이 previous에 있습니다. */
+export interface MissionRecord extends StoredSubmission {
+  attempts: number;
+  previous?: StoredSubmission;
 }
 export type MissionHistory = Record<string, MissionRecord>;
 
@@ -253,11 +266,13 @@ export const recordAttempt = (
   learnerName: string,
   missionId: string,
   formData: StoredForm,
-  scoreResult: { totalScore: number }
+  scoreResult: StoredScore
 ): void => {
   const history = getLocalHistory(sessionCode, learnerName);
-  const attempts = (history[missionId]?.attempts ?? 0) + 1;
-  setLocalHistory(sessionCode, learnerName, { ...history, [missionId]: { attempts, formData, scoreResult } });
+  const last = history[missionId];
+  const record: MissionRecord = { attempts: (last?.attempts ?? 0) + 1, formData, scoreResult };
+  if (last) record.previous = { formData: last.formData, scoreResult: last.scoreResult };
+  setLocalHistory(sessionCode, learnerName, { ...history, [missionId]: record });
 };
 
 /**
@@ -274,18 +289,18 @@ export const getMissionHistory = async (sessionCode: string, learnerName: string
     const snap = await getDocs(
       query(collection(db, "submissions"), where("sessionCode", "==", code), where("learnerName", "==", name))
     );
-    const latestTimes: Record<string, number> = {};
+    const byMission: Record<string, (StoredSubmission & { time: number })[]> = {};
     snap.forEach((docSnap) => {
       const data = docSnap.data();
       const time = data.submittedAt?.toMillis?.() ?? Number.MAX_SAFE_INTEGER;
-      const attempts = (remote[data.missionId]?.attempts ?? 0) + 1;
-      if (time >= (latestTimes[data.missionId] ?? 0)) {
-        latestTimes[data.missionId] = time;
-        remote[data.missionId] = { attempts, formData: data.formData, scoreResult: data.scoreResult };
-      } else {
-        remote[data.missionId].attempts = attempts;
-      }
+      (byMission[data.missionId] ??= []).push({ time, formData: data.formData, scoreResult: data.scoreResult });
     });
+    for (const [missionId, list] of Object.entries(byMission)) {
+      list.sort((a, b) => a.time - b.time);
+      const [last, before] = [list[list.length - 1], list[list.length - 2]];
+      remote[missionId] = { attempts: list.length, formData: last.formData, scoreResult: last.scoreResult };
+      if (before) remote[missionId].previous = { formData: before.formData, scoreResult: before.scoreResult };
+    }
   } catch (e) {
     console.error("Firestore 제출 기록 조회 실패:", e);
   }
