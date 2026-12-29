@@ -1,5 +1,5 @@
 import type { Mission, ScoreResult, ComposeFormData, RecipientRule, SubjectRule, AttachmentRule } from "../types";
-import { requestAiGrading } from "./gemini";
+import { requestAiGrading } from "./aiGrading";
 import { extractJsonFromText } from "./gradingPrompt";
 
 // 1. 수신인 공통 평가 (To, CC, BCC)

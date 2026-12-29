@@ -118,7 +118,7 @@ export interface ObjectiveRules {
 }
 
 /**
- * AI(Gemini) 주관식 채점 규칙
+ * AI 주관식 채점 규칙
  */
 export interface SubjectiveRules {
   requiredContentElements?: string[];
