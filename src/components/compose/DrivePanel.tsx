@@ -34,7 +34,7 @@ export const DrivePanel: React.FC<DrivePanelProps> = ({ files, onAttach }) => {
                     </span>
                   )}
                 </div>
-                {file.note && <div className="text-[11px] text-textSecondary leading-snug mt-0.5">{file.note}</div>}
+                {file.note && <div className="text-[10px] text-textSecondary leading-snug mt-0.5">{file.note}</div>}
               </div>
             </div>
             

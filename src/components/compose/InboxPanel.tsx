@@ -60,14 +60,14 @@ export const InboxPanel: React.FC<InboxPanelProps> = ({ emails, addressBook, use
             <div className="flex-1 min-w-0 pr-4">
               <h3 className="font-bold text-base mb-2 truncate">{replaceName(selectedEmail.subject, userName || "신입")}</h3>
             <div className="text-xs space-y-1 text-textSecondary">
-              <div><span className="font-semibold inline-block w-14">보낸사람:</span> {getPersonName(selectedEmail.from)}</div>
-              <div><span className="font-semibold inline-block w-14">받는사람:</span> {selectedEmail.toLabel ? replaceName(selectedEmail.toLabel, userName || "신입") : selectedEmail.to.map(getPersonName).join(", ")}</div>
+              <div><span className="font-semibold inline-block w-12">보낸사람:</span> {getPersonName(selectedEmail.from)}</div>
+              <div><span className="font-semibold inline-block w-12">받는사람:</span> {selectedEmail.toLabel ? replaceName(selectedEmail.toLabel, userName || "신입") : selectedEmail.to.map(getPersonName).join(", ")}</div>
               {selectedEmail.cc && selectedEmail.cc.length > 0 && (
-                <div><span className="font-semibold inline-block w-14">참조:</span> {selectedEmail.cc.map(getPersonName).join(", ")}</div>
+                <div><span className="font-semibold inline-block w-12">참조:</span> {selectedEmail.cc.map(getPersonName).join(", ")}</div>
               )}
               {selectedEmail.attachments && selectedEmail.attachments.length > 0 && (
                 <div className="flex gap-2 items-center mt-2">
-                  <span className="font-semibold inline-block w-14 shrink-0">첨부파일:</span>
+                  <span className="font-semibold inline-block w-12 shrink-0">첨부파일:</span>
                   <div className="flex flex-wrap gap-1">
                     {selectedEmail.attachments.map(f => (
                       <span key={f} className="bg-white border border-border px-2 py-0.5 rounded text-[10px]">📎 {f}</span>

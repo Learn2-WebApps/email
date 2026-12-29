@@ -15,15 +15,8 @@ const sharedAddressBook: Person[] = [
 const structureItem = {
   id: "bodyStructure",
   label: "본문 구조",
-  maxScore: 10,
-  description: "인사 - 전달 사항 - 요청 사항 - 맺음말 구조를 갖추고, 발신자의 소속과 이름을 밝혔는가.",
-};
-
-const expressionItem = {
-  id: "expression",
-  label: "표현과 호칭 (뷰웍스 문서작성 방법)",
   maxScore: 15,
-  description: "날짜·시간 표기, 자연스러운 한글 문장, CL 호칭이 뷰웍스 문서작성 방법에 맞는가.",
+  description: "인사 - 전달 사항 - 요청 사항 - 맺음말 구조를 갖추고, 발신자의 소속과 이름을 밝혔는가.",
 };
 
 export const missions: Record<string, Mission> = {
@@ -151,10 +144,9 @@ export const missions: Record<string, Mission> = {
         {
           id: "bodyContent",
           label: "본문 내용",
-          maxScore: 25,
-          description: "꼭 필요한 내용이 정확하게 들어 있고, 무엇을 언제까지 회신해야 하는지 바로 알 수 있는가.",
+          maxScore: 35,
+          description: "꼭 필요한 내용이 정확하게 들어 있고, 무엇을 언제까지 회신해야 하는지 바로 알 수 있는가. 날짜·시간 표기, 문장 표현, CL 호칭이 뷰웍스 문서작성 방법에 맞는가.",
         },
-        expressionItem,
       ],
       graderNotes: [
         "못 먹는 음식 확인과 v2 사용은 받은메일에만 있는 단서입니다. 빠뜨렸다면 받은메일을 다시 확인하도록 안내하세요.",
@@ -303,10 +295,9 @@ export const missions: Record<string, Mission> = {
         {
           id: "bodyContent",
           label: "본문 내용",
-          maxScore: 25,
-          description: "영업팀에 필요한 내용만 요약해 정확하게 담고, 다른 팀의 요청 사항은 뺐으며, 팀 내 회신 기한을 알맞게 정했는가.",
+          maxScore: 35,
+          description: "영업팀에 필요한 내용만 요약해 정확하게 담고, 다른 팀의 요청 사항은 뺐으며, 팀 내 회신 기한을 알맞게 정했는가. 날짜·시간 표기, 문장 표현, CL 호칭이 뷰웍스 문서작성 방법에 맞는가.",
         },
-        expressionItem,
       ],
       graderNotes: [
         "팀 내 회신 기한은 학습자가 직접 정합니다. 2027-01-21 (목) 18:00보다 앞서면 어떤 시점이든 정답입니다. 같은 시각이거나 더 늦으면 취합할 시간이 없는 이유를 설명하고 감점하세요.",
@@ -471,10 +462,9 @@ export const missions: Record<string, Mission> = {
         {
           id: "bodyContent",
           label: "본문 내용",
-          maxScore: 25,
-          description: "업체가 물은 세 가지(시안, 수량, 납품 장소)에 모두 답하고, 담당자 변경과 날짜 수정 요청을 정확하게 전달했는가.",
+          maxScore: 35,
+          description: "업체가 물은 세 가지(시안, 수량, 납품 장소)에 모두 답하고, 담당자 변경과 날짜 수정 요청을 정확하게 전달했는가. 날짜·시간 표기, 문장 표현, CL 호칭이 뷰웍스 문서작성 방법에 맞는가.",
         },
-        expressionItem,
       ],
       graderNotes: [
         "외부 업체에 보내는 메일이므로 사내 메일보다 격식을 갖춰야 합니다.",

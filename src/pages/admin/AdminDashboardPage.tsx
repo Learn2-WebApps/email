@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { missions } from '../../data/missions';
 import { useNavigate } from 'react-router-dom';
 import { 
   isAdminAuthenticated, 
@@ -217,7 +216,7 @@ const AdminDashboardPage: React.FC = () => {
                     </label>
                     <input
                       type="text"
-                      placeholder="예: 2027 신입사원 과정"
+                      placeholder="예: 6월 신입사원 1기"
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500"
@@ -394,7 +393,7 @@ const AdminDashboardPage: React.FC = () => {
                                     <div className="flex items-center gap-2 mb-1">
                                       <span className="font-bold text-slate-200 text-xs">{sub.learnerName}</span>
                                       <span className="text-[10px] text-slate-300 bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700">
-                                        {missions[sub.missionId]?.title ?? sub.missionId}
+                                        {sub.missionId}
                                       </span>
                                     </div>
                                     <p className="text-[10px] text-slate-400">{formatDate(sub.submittedAt)}</p>
@@ -488,7 +487,7 @@ const AdminDashboardPage: React.FC = () => {
                   [{selectedSubmission.sessionCode}] {selectedSubmission.learnerName} 학습자 제출 상세
                 </span>
                 <h3 className="text-lg font-bold text-slate-100">
-                  미션: {missions[selectedSubmission.missionId]?.title ?? selectedSubmission.missionId}
+                  미션 ID: {selectedSubmission.missionId}
                 </h3>
               </div>
               <button

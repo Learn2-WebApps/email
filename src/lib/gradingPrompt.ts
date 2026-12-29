@@ -18,7 +18,7 @@ export const extractJsonFromText = (text: string): any => {
 const LEARNER_NAME_TOKEN = "{이름}";
 
 export const buildGradingPrompt = (submission: Pick<ComposeFormData, "body">, mission: Mission): string => {
-  const { items, requiredContentElements, excludedContentElements, graderNotes } = mission.subjectiveRules;
+  const { items, requiredContentElements, excludedContentElements, graderNotes, requiresQuotedOriginal } = mission.subjectiveRules;
 
   const bulletSection = (heading: string, lines?: string[]) =>
     lines?.length ? `\n[${heading}]\n- ${lines.join("\n- ")}\n` : "";
@@ -57,13 +57,13 @@ ${submission.body}
 "${ORIGINAL_MESSAGE_MARKER}" 아래는 답장·전달 때 자동으로 붙은 원문입니다. 학습자가 쓴 글이 아니므로 다음과 같이 다루세요.
 - 원문의 표현, 호칭, 내용은 평가하거나 지적하지 마세요. 원문에 다른 팀의 요청 사항이 있는 것도 감점 대상이 아닙니다.
 - [필수 포함 요소]가 원문에만 있고 학습자가 쓴 글에 없으면 누락입니다.
-- 원문을 지웠는지는 따로 채점하므로 점수에 반영하지 마세요.
+${requiresQuotedOriginal ? "- 이 미션은 원문이 아래에 남아 있어야 합니다. 원문이 없으면 bodyContent에서 필수 요소 1건 누락으로 감점하세요." : "- 원문이 없는 것은 감점하지 마세요."}
 
 [평가 기준]
 ${criteriaList}
 
 [뷰웍스 표현 기준]
-expression 항목은 아래 기준으로 평가합니다.
+bodyContent 항목에서 내용과 함께 아래 기준도 평가합니다.
 1. 호칭
    - 사내 인물은 성과 이름에 'CL님'을 붙입니다. (예: 박유리 CL님) 성만 쓴 '박 CL님'이나 대리, 과장 같은 직급으로 쓰면 고치도록 안내하세요.
    - 진세휘 CL은 팀장이므로 '진세휘 팀장님', '팀장님'도 올바릅니다.
@@ -85,10 +85,10 @@ expression 항목은 아래 기준으로 평가합니다.
    - 이런 표현이 없다는 이유로 감점하지는 마세요.
 
 [채점 규칙]
-1. 내용은 의미로 판단합니다. 모범답안은 참고용이며, 표현이 달라도 [필수 포함 요소]의 뜻이 정확하게 들어 있으면 bodyContent에서 감점하지 마세요. 날짜 표기나 말투의 문제는 expression에서만 다룹니다.
+1. 내용은 의미로 판단합니다. 모범답안은 참고용이며, 표현이 달라도 [필수 포함 요소]의 뜻이 정확하게 들어 있으면 내용 누락으로 감점하지 마세요. 날짜 표기, 말투, 호칭의 문제는 내용 누락이 아니라 표현 문제로 보고 아래 감점 폭을 따르세요.
 2. 날짜, 시간, 수량, 금액, 장소가 미션 정보와 다르면 bodyContent에서 감점하고, 틀린 값과 맞는 값을 함께 알려 주세요.
 3. 구조는 인사, 전달 사항, 요청 사항, 맺음말의 흐름과 발신자의 소속과 이름을 봅니다. 소속과 이름은 메일 전체에서 한 번만 나오면 됩니다. 인사말에 소속을 밝혔다면 끝에는 '김웍스 드림'처럼 이름만 써도 됩니다.
-4. expression 감점은 학습자의 문장을 직접 인용하고 고친 문장을 제시할 수 있을 때만 하세요.
+4. 표현과 호칭 감점은 학습자의 문장을 직접 인용하고 고친 문장을 제시할 수 있을 때만 하세요.
 5. 같은 문제를 여러 항목에서 거듭 감점하지 마세요.
 6. 위 기준에 없는 항목(첨부 안내 문구, 서명 양식 등)이 없는 것은 감점하지 말고, 필요하면 실무 팁으로만 알려 주세요.
 7. 받는사람, 참조, 제목, 첨부파일은 따로 채점하므로 평가하지 마세요.
