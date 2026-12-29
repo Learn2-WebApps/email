@@ -1,6 +1,6 @@
 /**
- * 서버 함수(/api/grade)에 AI 채점을 요청하고 Gemini 응답 텍스트를 반환합니다.
- * Gemini API 키는 서버에만 있으며 브라우저로 전달되지 않습니다.
+ * 서버 함수(/api/grade)에 AI 채점을 요청하고 Claude 응답 텍스트를 반환합니다.
+ * Claude API 키는 서버에만 있으며 브라우저로 전달되지 않습니다.
  */
 export const requestAiGrading = async (
   sessionCode: string,
