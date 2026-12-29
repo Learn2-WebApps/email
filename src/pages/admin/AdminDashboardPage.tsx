@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { missions } from '../../data/missions';
 import { useNavigate } from 'react-router-dom';
 import { 
   isAdminAuthenticated, 
@@ -146,7 +147,7 @@ const AdminDashboardPage: React.FC = () => {
       <header className="bg-slate-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between sticky top-0 z-10 shadow-md">
         <div className="flex items-center gap-3">
           <span className="text-xl">🛡️</span>
-          <h1 className="text-xl font-bold text-slate-100">한울푸드 이메일 튜터 대시보드</h1>
+          <h1 className="text-xl font-bold text-slate-100">뷰웍스 메일 실습 대시보드</h1>
           <span className="bg-indigo-500/20 text-indigo-300 text-xs font-bold px-2.5 py-0.5 rounded-full border border-indigo-500/30">
             ADMIN MODE
           </span>
@@ -216,7 +217,7 @@ const AdminDashboardPage: React.FC = () => {
                     </label>
                     <input
                       type="text"
-                      placeholder="예: 6월 신입사원 1기"
+                      placeholder="예: 2027 신입사원 과정"
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500"
@@ -393,7 +394,7 @@ const AdminDashboardPage: React.FC = () => {
                                     <div className="flex items-center gap-2 mb-1">
                                       <span className="font-bold text-slate-200 text-xs">{sub.learnerName}</span>
                                       <span className="text-[10px] text-slate-300 bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700">
-                                        {sub.missionId}
+                                        {missions[sub.missionId]?.title ?? sub.missionId}
                                       </span>
                                     </div>
                                     <p className="text-[10px] text-slate-400">{formatDate(sub.submittedAt)}</p>
@@ -487,7 +488,7 @@ const AdminDashboardPage: React.FC = () => {
                   [{selectedSubmission.sessionCode}] {selectedSubmission.learnerName} 학습자 제출 상세
                 </span>
                 <h3 className="text-lg font-bold text-slate-100">
-                  미션 ID: {selectedSubmission.missionId}
+                  미션: {missions[selectedSubmission.missionId]?.title ?? selectedSubmission.missionId}
                 </h3>
               </div>
               <button

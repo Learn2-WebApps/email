@@ -231,14 +231,14 @@ export const listSubmissionsBySessionCode = async (
     let q = query(
       collection(db, "submissions"),
       where("sessionCode", "==", sessionCode.trim()),
-      limit(100)
+      limit(500)
     );
     if (learnerName && learnerName.trim()) {
       q = query(
         collection(db, "submissions"),
         where("sessionCode", "==", sessionCode.trim()),
         where("learnerName", "==", learnerName.trim()),
-        limit(100)
+        limit(500)
       );
     }
     const snap = await getDocs(q);

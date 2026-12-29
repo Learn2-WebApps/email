@@ -17,6 +17,7 @@ export interface MissionEmail {
   id: string;
   from: string;
   to: string[];
+  toLabel?: string; // 받는사람 표시를 직접 지정할 때 사용
   cc?: string[];
   bcc?: string[];
   subject: string;
@@ -40,6 +41,7 @@ export interface DriveFile {
 export interface Mission {
   id: string;
   title: string;
+  summary: string; // 미션 목록 카드 설명
   intro: string;
   briefInfo?: string;
   unlockCondition?: string;
@@ -115,6 +117,7 @@ export interface ObjectiveRules {
   bcc: RecipientRule;
   subject: SubjectRule;
   attachments: AttachmentRule;
+  forbiddenBodyPatterns?: { pattern: string; penalty: number; reason: string }[]; // 본문에 쓰면 안 되는 정보
 }
 
 /**
@@ -122,6 +125,9 @@ export interface ObjectiveRules {
  */
 export interface SubjectiveRules {
   requiredContentElements?: string[];
+  excludedContentElements?: string[]; // 본문에서 빼야 하는 내용
+  requiresQuotedOriginal?: boolean; // 원문이 아래에 남아 있어야 하는 미션
+  graderNotes?: string[];
   items: {
     id: string;
     label: string;

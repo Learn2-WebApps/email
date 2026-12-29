@@ -21,8 +21,8 @@ export const validateCode = async (code: string): Promise<ValidationResult> => {
   if (code.toUpperCase() === "TEST123") {
     return {
       valid: true,
-      missionId: "mission_tasting",
-      sessionName: "한울든든죽 1차",
+      missionId: "vieworks_dinner_menu",
+      sessionName: "뷰웍스 메일 실습",
     };
   }
 

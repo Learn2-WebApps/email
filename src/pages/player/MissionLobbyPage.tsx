@@ -60,7 +60,7 @@ const MissionLobbyPage: React.FC = () => {
                       )}
                     </div>
                     <p className="text-sm text-textSecondary whitespace-pre-line line-clamp-2">
-                      {mission.briefInfo ? mission.briefInfo : mission.intro}
+                      {mission.summary}
                     </p>
                   </div>
                   

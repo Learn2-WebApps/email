@@ -1,6 +1,7 @@
 import type { Mission, ScoreResult, ComposeFormData, RecipientRule, SubjectRule, AttachmentRule } from "../types";
 import { requestAiGrading } from "./aiGrading";
-import { extractJsonFromText } from "./gradingPrompt";
+import { extractJsonFromText, fillLearnerName } from "./gradingPrompt";
+import { ORIGINAL_MESSAGE_MARKER } from "../utils/person";
 
 // 1. 수신인 공통 평가 (To, CC, BCC)
 const gradeRecipients = (
@@ -186,7 +187,8 @@ const gradeAction = (
 export const gradeSubmission = async (
   submission: ComposeFormData,
   mission: Mission,
-  sessionCode: string
+  sessionCode: string,
+  learnerName: string
 ): Promise<ScoreResult> => {
   let totalScore = 0;
   const breakdown: ScoreResult['breakdown'] = [];
@@ -230,21 +232,35 @@ export const gradeSubmission = async (
     actionStatus = actionRes.actionStatus;
   }
 
-  let geminiResult: any;
+  // 본문에 쓰면 안 되는 정보 (내부 예산 등)
+  for (const { pattern, penalty, reason } of rules.forbiddenBodyPatterns ?? []) {
+    if (new RegExp(pattern).test(submission.body)) penalties.push({ reason, points: -penalty });
+  }
+
+  // 답장·전달로 썼는데 원문을 지운 경우. 새 메일로 쓴 경우는 액션 채점에서 이미 감점합니다.
+  if (
+    mission.subjectiveRules.requiresQuotedOriginal &&
+    actionStatus !== "forbidden" &&
+    !submission.body.includes(ORIGINAL_MESSAGE_MARKER)
+  ) {
+    penalties.push({ reason: "메일 아래에 남아 있어야 하는 원문을 지웠습니다.", points: -3 });
+  }
+
+  let aiResult: any;
   try {
     const responseText = await requestAiGrading(sessionCode, mission.id, submission.body);
-    geminiResult = extractJsonFromText(responseText);
+    aiResult = extractJsonFromText(responseText);
   } catch (error) {
     console.warn("AI 채점 실패, 더미 결과 사용:", error);
   }
 
-  if (!geminiResult) {
-    geminiResult = {};
+  if (!aiResult) {
+    aiResult = {};
     for (const item of mission.subjectiveRules.items) {
-      geminiResult[item.id + "Score"] = item.maxScore - 2;
-      geminiResult[item.id + "Comment"] = `(데모) ${item.label} 피드백입니다.\n💡 원칙: ${item.description}\n🎯 팁: 무난하게 작성되었습니다.`;
+      aiResult[item.id + "Score"] = item.maxScore - 2;
+      aiResult[item.id + "Comment"] = `(데모) ${item.label} 피드백입니다.\n💡 원칙: ${item.description}\n🎯 팁: 무난하게 작성되었습니다.`;
     }
-    geminiResult.overallFeedback = "(데모 모드) 실제 채점은 API 키 등록 후 가능합니다.";
+    aiResult.overallFeedback = "(데모 모드) 실제 채점은 API 키 등록 후 가능합니다.";
   }
 
   const parseComment = (comment: any) => {
@@ -256,12 +272,12 @@ export const gradeSubmission = async (
   };
 
   for (const item of mission.subjectiveRules.items) {
-    const s = Math.min(item.maxScore, Math.max(0, geminiResult[item.id + "Score"] || 0));
+    const s = Math.min(item.maxScore, Math.max(0, aiResult[item.id + "Score"] || 0));
     breakdown.push({
       category: item.label,
       score: s,
       maxScore: item.maxScore,
-      comment: parseComment(geminiResult[item.id + "Comment"])
+      comment: fillLearnerName(parseComment(aiResult[item.id + "Comment"]), learnerName)
     });
     totalScore += s;
   }
@@ -276,7 +292,7 @@ export const gradeSubmission = async (
     totalScore: finalTotal,
     breakdown,
     penalties,
-    overallFeedback: geminiResult.overallFeedback || "작성하시느라 수고하셨습니다.",
+    overallFeedback: fillLearnerName(aiResult.overallFeedback || "작성하시느라 수고하셨습니다.", learnerName),
     ...(actionFeedback ? { actionFeedback } : {}),
     ...(actionStatus ? { actionStatus } : {}),
   } as ScoreResult;

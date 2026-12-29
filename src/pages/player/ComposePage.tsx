@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useApp } from '../../contexts/AppContext';
 import { getMission } from '../../lib/sessionDummy';
-import type { Mission, DriveFile, ComposeFormData } from '../../types';
+import type { Mission, MissionEmail, DriveFile, ComposeFormData } from '../../types';
 import { Header } from '../../components/ui/Header';
 import { Card } from '../../components/ui/Card';
 import { InboxPanel } from '../../components/compose/InboxPanel';
 import { DrivePanel } from '../../components/compose/DrivePanel';
 import { ComposeForm } from '../../components/compose/ComposeForm';
 import { replaceName } from '../../utils/intro';
+import { findPerson, formatPerson, ORIGINAL_MESSAGE_MARKER } from '../../utils/person';
 import { gradeSubmission } from '../../lib/grading';
 
 type TabType = 'compose' | 'inbox' | 'drive' | 'info';
@@ -64,46 +65,49 @@ const ComposePage: React.FC = () => {
     setActiveTab('compose');
   };
 
-  const handleAction = (actionType: 'reply' | 'reply_all' | 'forward', email: any) => {
+  const handleAction = (actionType: 'reply' | 'reply_all' | 'forward', email: MissionEmail) => {
     let to: any[] = [];
     let cc: any[] = [];
     let subject = '';
     let body = '';
     let attachments: any[] = [];
 
-    const getPerson = (id: string) => {
-      if (id === "p00") {
-        return { id: "p00", name: participantName || "신입", team: "마케팅팀", position: "사원" };
-      }
-      return mission.addressBook.find(p => p.id === id) || { id, name: id, team: '', position: '' } as any;
+    const learnerName = participantName || "신입";
+    const label = (id: string) => {
+      const person = findPerson(id, mission.addressBook, learnerName);
+      return person ? formatPerson(person) : id;
     };
-    
-    const sender = getPerson(email.from);
-    const toNames = email.to.map((id: string) => {
-      const p = getPerson(id);
-      return `${p.name} ${p.position} (${p.team})`.trim();
-    }).join(", ");
-    const ccNames = (email.cc || []).map((id: string) => {
-      const p = getPerson(id);
-      return `${p.name} ${p.position} (${p.team})`.trim();
-    }).join(", ");
+    const joinLabels = (ids: string[]) => ids.map(label).join(", ");
 
-    const processedSubject = replaceName(email.subject, participantName || "신입");
-    const processedBody = replaceName(email.body, participantName || "신입");
-    let ccLine = ccNames ? `\nCc: ${ccNames}` : '';
-    const originalMessageText = `\n\n----- Original Message -----\nFrom: ${sender.name} ${sender.position} (${sender.team})\nTo: ${toNames}${ccLine}\nSent: ${email.timestamp}\nSubject: ${processedSubject}\n\n${processedBody}`;
+    const sender = findPerson(email.from, mission.addressBook, learnerName);
+    if (!sender) return;
+
+    const toLine = email.toLabel ? replaceName(email.toLabel, learnerName) : joinLabels(email.to);
+    const originalSubject = replaceName(email.subject, learnerName);
+    const originalMessageText = [
+      "\n",
+      ORIGINAL_MESSAGE_MARKER,
+      `From: ${formatPerson(sender)}`,
+      `To: ${toLine}`,
+      ...(email.cc?.length ? [`Cc: ${joinLabels(email.cc)}`] : []),
+      `Sent: ${email.timestamp}`,
+      `Subject: ${originalSubject}`,
+      "",
+      replaceName(email.body, learnerName),
+    ].join("\n");
+    const baseSubject = originalSubject.replace(/^((RE|FW|FWD):\s*)+/i, "");
 
     if (actionType === 'reply') {
       to = [sender];
-      subject = `Re: ${email.subject.replace(/^(Re:\s*)+/i, '')}`;
+      subject = `RE: ${baseSubject}`;
       body = originalMessageText;
     } else if (actionType === 'reply_all') {
       to = [sender, ...email.to.map((t: string) => mission.addressBook.find(p => p.id === t)).filter(Boolean)];
       cc = (email.cc || []).map((c: string) => mission.addressBook.find(p => p.id === c)).filter(Boolean);
-      subject = `Re: ${email.subject.replace(/^(Re:\s*)+/i, '')}`;
+      subject = `RE: ${baseSubject}`;
       body = originalMessageText;
     } else if (actionType === 'forward') {
-      subject = `Fwd: ${email.subject.replace(/^(Fwd:\s*)+/i, '')}`;
+      subject = `FW: ${baseSubject}`;
       body = originalMessageText;
       attachments = (email.attachments || []).map((a: string) => ({ originalName: a, currentName: a }));
     }
@@ -155,7 +159,7 @@ const ComposePage: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const result = await gradeSubmission(formData, mission, sessionCode!);
+      const result = await gradeSubmission(formData, mission, sessionCode!, participantName!);
       sessionStorage.setItem(`result_${code}`, JSON.stringify(result));
       sessionStorage.setItem(`submission_${code}`, JSON.stringify(formData));
       navigate(`/play/${code}/result`);

@@ -64,7 +64,7 @@ const StartPage: React.FC = () => {
       await getOrCreateSession(trimmedCode, trimmedName);
 
       // 성공 시 AppContext 및 localStorage 업데이트
-      setSession(trimmedCode, "한울푸드 이메일 실습", "mission_tasting");
+      setSession(trimmedCode, "뷰웍스 메일 실습", "vieworks_dinner_menu");
       setParticipantName(trimmedName);
 
       // 미션 로비로 이동
@@ -83,8 +83,8 @@ const StartPage: React.FC = () => {
       <Card className="w-[90%] md:max-w-[480px]">
         <div className="text-center mb-8">
           <div className="text-4xl mb-4">📧</div>
-          <h1 className="text-2xl font-bold text-textPrimary mb-2">한울푸드 메일 실습</h1>
-          <p className="text-textSecondary">신입사원 이메일 작성 트레이닝</p>
+          <h1 className="text-2xl font-bold text-textPrimary mb-2">뷰웍스 메일 실습</h1>
+          <p className="text-textSecondary">2027 신입사원 과정 · 좋은 동료되는 말센스</p>
         </div>
 
         <form onSubmit={handleStart} className="flex flex-col gap-6">
@@ -102,8 +102,8 @@ const StartPage: React.FC = () => {
           />
 
           <TextInput
-            label="이름 (직급 제외)"
-            placeholder="예: 홍길동"
+            label="이름"
+            placeholder="예: 김웍스"
             value={name}
             onChange={handleNameChange}
             error={errors.name}
