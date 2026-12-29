@@ -1,5 +1,5 @@
 import type { Mission, ScoreResult, ComposeFormData, RecipientRule, SubjectRule, AttachmentRule } from "../types";
-import { requestAiGrading } from "./gemini";
+import { requestAiGrading } from "./aiGrading";
 import { extractJsonFromText } from "./gradingPrompt";
 
 // 1. 수신인 공통 평가 (To, CC, BCC)
@@ -230,21 +230,21 @@ export const gradeSubmission = async (
     actionStatus = actionRes.actionStatus;
   }
 
-  let geminiResult: any;
+  let aiResult: any;
   try {
     const responseText = await requestAiGrading(sessionCode, mission.id, submission.body);
-    geminiResult = extractJsonFromText(responseText);
+    aiResult = extractJsonFromText(responseText);
   } catch (error) {
     console.warn("AI 채점 실패, 더미 결과 사용:", error);
   }
 
-  if (!geminiResult) {
-    geminiResult = {};
+  if (!aiResult) {
+    aiResult = {};
     for (const item of mission.subjectiveRules.items) {
-      geminiResult[item.id + "Score"] = item.maxScore - 2;
-      geminiResult[item.id + "Comment"] = `(데모) ${item.label} 피드백입니다.\n💡 원칙: ${item.description}\n🎯 팁: 무난하게 작성되었습니다.`;
+      aiResult[item.id + "Score"] = item.maxScore - 2;
+      aiResult[item.id + "Comment"] = `(데모) ${item.label} 피드백입니다.\n💡 원칙: ${item.description}\n🎯 팁: 무난하게 작성되었습니다.`;
     }
-    geminiResult.overallFeedback = "(데모 모드) 실제 채점은 API 키 등록 후 가능합니다.";
+    aiResult.overallFeedback = "(데모 모드) 실제 채점은 API 키 등록 후 가능합니다.";
   }
 
   const parseComment = (comment: any) => {
@@ -256,12 +256,12 @@ export const gradeSubmission = async (
   };
 
   for (const item of mission.subjectiveRules.items) {
-    const s = Math.min(item.maxScore, Math.max(0, geminiResult[item.id + "Score"] || 0));
+    const s = Math.min(item.maxScore, Math.max(0, aiResult[item.id + "Score"] || 0));
     breakdown.push({
       category: item.label,
       score: s,
       maxScore: item.maxScore,
-      comment: parseComment(geminiResult[item.id + "Comment"])
+      comment: parseComment(aiResult[item.id + "Comment"])
     });
     totalScore += s;
   }
@@ -276,7 +276,7 @@ export const gradeSubmission = async (
     totalScore: finalTotal,
     breakdown,
     penalties,
-    overallFeedback: geminiResult.overallFeedback || "작성하시느라 수고하셨습니다.",
+    overallFeedback: aiResult.overallFeedback || "작성하시느라 수고하셨습니다.",
     ...(actionFeedback ? { actionFeedback } : {}),
     ...(actionStatus ? { actionStatus } : {}),
   } as ScoreResult;
